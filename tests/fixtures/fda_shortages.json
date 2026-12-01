@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "results": {
+      "skip": 0,
+      "limit": 25,
+      "total": 4
+    }
+  },
+  "results": [
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "10/12/2022",
+      "package_ndc": "0555-0972-02",
+      "generic_name": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate Tablet",
+      "contact_info": "888-838-2872",
+      "availability": "Limited Availability",
+      "shortage_reason": "Demand increase for the drug",
+      "openfda": {
+        "application_number": ["NDA011522"],
+        "brand_name": ["ADDERALL"],
+        "generic_name": ["AMPHETAMINE ASPARTATE, AMPHETAMINE SULFATE, DEXTROAMPHETAMINE SACCHARATE, DEXTROAMPHETAMINE SULFATE"],
+        "manufacturer_name": ["Teva Pharmaceuticals USA, Inc."],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["ORAL"],
+        "substance_name": ["AMPHETAMINE ASPARTATE", "DEXTROAMPHETAMINE SULFATE"],
+        "spl_set_id": ["7e8d9c0a-1111-4222-9333-444455556666"]
+      },
+      "update_date": "11/16/2026",
+      "therapeutic_category": ["Psychiatry"],
+      "dosage_form": "Tablet",
+      "presentation": "Adderall, Tablet, 20 mg, 100 count bottle (NDC 0555-0972-02)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "10/28/2022",
+      "package_ndc": "0781-6157-46",
+      "generic_name": "Amoxicillin Oral Powder for Suspension",
+      "contact_info": "800-525-8747",
+      "availability": "Unavailable",
+      "shortage_reason": "Shortage of an active ingredient",
+      "openfda": {
+        "application_number": ["ANDA062226"],
+        "brand_name": ["AMOXIL"],
+        "generic_name": ["AMOXICILLIN"],
+        "manufacturer_name": ["Sandoz Inc."],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["ORAL"],
+        "substance_name": ["AMOXICILLIN"],
+        "spl_set_id": ["a1b2c3d4-0000-4111-8222-333344445555"]
+      },
+      "update_date": "11/10/2026",
+      "therapeutic_category": ["Anti-Infective", "Pediatric"],
+      "dosage_form": "Powder, For Suspension",
+      "presentation": "Amoxicillin Oral Suspension, 400 mg/5 mL, 100 mL bottle (NDC 0781-6157-46)",
+      "company_name": "Sandoz Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Resolved",
+      "initial_posting_date": "02/15/2023",
+      "package_ndc": "0487-9501-25",
+      "generic_name": "Albuterol Sulfate Solution",
+      "contact_info": "800-443-4313",
+      "availability": "Available",
+      "openfda": {
+        "application_number": ["ANDA075543"],
+        "brand_name": ["ALBUTEROL SULFATE"],
+        "generic_name": ["ALBUTEROL SULFATE"],
+        "manufacturer_name": ["Nephron Pharmaceuticals Corporation"],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["RESPIRATORY (INHALATION)"],
+        "substance_name": ["ALBUTEROL SULFATE"]
+      },
+      "update_date": "08/27/2026",
+      "therapeutic_category": ["Pulmonary/Allergy", "Pediatric"],
+      "dosage_form": "Solution",
+      "presentation": "Albuterol Sulfate Inhalation Solution, 0.083%, 3 mL vials (NDC 0487-9501-25)",
+      "company_name": "Nephron Pharmaceuticals Corporation",
+      "status": "Resolved"
+    },
+    {
+      "update_type": "New",
+      "initial_posting_date": "06/04/2026",
+      "package_ndc": "0169-4303-30",
+      "generic_name": "Semaglutide Tablet",
+      "related_info": "Discontinuation of the manufacture of the drug. Replaced by updated formulation.",
+      "openfda": {
+        "application_number": ["NDA213051"],
+        "brand_name": ["RYBELSUS"],
+        "generic_name": ["SEMAGLUTIDE"],
+        "manufacturer_name": ["Novo Nordisk, Inc."],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["ORAL"],
+        "substance_name": ["SEMAGLUTIDE"]
+      },
+      "update_date": "06/04/2026",
+      "therapeutic_category": ["Endocrinology/Metabolism"],
+      "dosage_form": "Tablet",
+      "presentation": "Rybelsus, Tablet, 3 mg, 30 count bottle (NDC 0169-4303-30)",
+      "company_name": "Novo Nordisk, Inc.",
+      "status": "To Be Discontinued"
+    }
+  ]
+}

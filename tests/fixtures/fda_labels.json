@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "results": {
+      "skip": 0,
+      "limit": 20,
+      "total": 3
+    }
+  },
+  "results": [
+    {
+      "id": "spl-adderall-001",
+      "set_id": "11111111-2222-3333-4444-555555555555",
+      "effective_time": "20260915",
+      "openfda": {
+        "application_number": ["NDA021303"],
+        "brand_name": ["ADDERALL XR", "ADDERALL"],
+        "generic_name": ["DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE, AND AMPHETAMINE SULFATE"],
+        "manufacturer_name": ["Takeda Pharmaceuticals America, Inc."],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["ORAL"],
+        "substance_name": ["AMPHETAMINE ASPARTATE", "DEXTROAMPHETAMINE SULFATE"],
+        "pharm_class_epc": ["Central Nervous System Stimulant [EPC]"]
+      },
+      "boxed_warning": [
+        "WARNING: ABUSE, MISUSE, AND ADDICTION ADDERALL XR has a high potential for abuse and misuse, which can lead to the development of a substance use disorder, including addiction. Misuse and abuse of CNS stimulants, including ADDERALL XR, can result in overdose and death, and this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection. Before prescribing ADDERALL XR, assess each patient's risk for abuse, misuse, and addiction. Educate patients and their families about these risks, proper storage of the drug, and proper disposal of any unused drug. Throughout ADDERALL XR treatment, reassess each patient's risk of abuse, misuse, and addiction and frequently monitor for signs and symptoms of abuse, misuse, and addiction across all clinical follow-up visits and pharmacy dispensing checks."
+      ],
+      "indications_and_usage": [
+        "1 INDICATIONS AND USAGE ADDERALL XR, a central nervous system stimulant, is indicated for the treatment of Attention Deficit Hyperactivity Disorder (ADHD) in adults and pediatric patients 6 years of age and older. Clinical efficacy was established in controlled trials demonstrating statistically significant reductions in ADHD symptom severity across pediatric, adolescent, and adult cohorts. Limitations of Use: The use of ADDERALL XR is not recommended in pediatric patients younger than 6 years of age because they had higher plasma exposures and a higher incidence of adverse reactions including weight loss compared to patients 6 years and older."
+      ],
+      "warnings_and_cautions": [
+        "5 WARNINGS AND PRECAUTIONS Risks to Patients with Serious Cardiac Disease: Avoid use in patients with known structural cardiac abnormalities, cardiomyopathy, serious heart arrhythmias, coronary artery disease, or other serious cardiac disease. Increased Blood Pressure and Heart Rate: Monitor blood pressure and pulse periodically. Psychiatric Adverse Reactions: Prior to initiating treatment, screen patients for risk factors for developing a manic episode. Long-Term Suppression of Growth in Pediatric Patients: Closely monitor height and weight in pediatric patients treated with CNS stimulants and interrupt therapy if growth slows significantly."
+      ]
+    },
+    {
+      "id": "spl-amox-002",
+      "set_id": "22222222-3333-4444-5555-666666666666",
+      "effective_time": "20261001",
+      "openfda": {
+        "application_number": ["ANDA065123"],
+        "brand_name": ["AMOXICILLIN"],
+        "generic_name": ["AMOXICILLIN"],
+        "manufacturer_name": ["Aurobindo Pharma Limited"],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["ORAL"],
+        "substance_name": ["AMOXICILLIN"],
+        "pharm_class_epc": ["Penicillin-class Antibacterial [EPC]"]
+      },
+      "indications_and_usage": [
+        "1 INDICATIONS AND USAGE Amoxicillin capsules and oral suspension are indicated in the treatment of infections due to susceptible (ONLY beta-lactamase-negative) isolates of designated bacteria: Infections of the ear, nose, and throat (Streptococcus species, S. pneumoniae, Staphylococcus spp., or H. influenzae); Infections of the genitourinary tract; Infections of the skin and skin structure; Infections of the lower respiratory tract; and Helicobacter pylori eradication to reduce the risk of duodenal ulcer recurrence in combination therapy. To reduce the development of drug-resistant bacteria and maintain effectiveness, amoxicillin should be used only to treat infections proven or strongly suspected to be caused by susceptible bacteria."
+      ],
+      "warnings": [
+        "5 WARNINGS Anaphylactic Reactions: Serious and occasionally fatal hypersensitivity (anaphylactic) reactions have been reported in patients on penicillin therapy. Although anaphylaxis is more frequent following parenteral therapy, it has occurred in patients on oral penicillins. Severe Cutaneous Adverse Reactions (SCAR) such as Stevens-Johnson syndrome, toxic epidermal necrolysis, drug reaction with eosinophilia and systemic symptoms (DRESS), and acute generalized exanthematous pustulosis have been reported. Clostridioides difficile-associated diarrhea (CDAD) has been reported with use of nearly all antibacterial agents including amoxicillin."
+      ]
+    },
+    {
+      "id": "spl-albuterol-003",
+      "set_id": "33333333-4444-5555-6666-777777777777",
+      "effective_time": "20260720",
+      "openfda": {
+        "application_number": ["ANDA090123"],
+        "brand_name": ["PROAIR HFA", "ALBUTEROL SULFATE"],
+        "generic_name": ["ALBUTEROL SULFATE"],
+        "manufacturer_name": ["Teva Respiratory, LLC"],
+        "product_type": ["HUMAN PRESCRIPTION DRUG"],
+        "route": ["RESPIRATORY (INHALATION)"],
+        "substance_name": ["ALBUTEROL SULFATE"],
+        "pharm_class_epc": ["beta2-Adrenergic Agonist [EPC]"]
+      },
+      "indications_and_usage": [
+        "1 INDICATIONS AND USAGE Albuterol Sulfate HFA Inhalation Aerosol is indicated for the treatment or prevention of bronchospasm in patients 4 years of age and older with reversible obstructive airway disease and for the prevention of exercise-induced bronchospasm."
+      ],
+      "warnings_and_cautions": [
+        "5 WARNINGS AND PRECAUTIONS Paradoxical Bronchospasm: Discontinue immediately and institute alternative therapy if paradoxical bronchospasm occurs. Cardiovascular Effects: Use with caution in patients with cardiovascular disorders."
+      ]
+    }
+  ]
+}
