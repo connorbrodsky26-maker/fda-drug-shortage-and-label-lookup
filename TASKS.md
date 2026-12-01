@@ -11,7 +11,7 @@
 - [x] **Task 3: Unified Pydantic Models, Ranking & PPE Billing (`src/models.py`, `src/scoring.py`, `src/main.py`)**
   - Define `DrugIntelligenceRecord` (`uid`, `record_type`, `generic_name`, `brand_names`, `manufacturer`, `shortage_status`, `therapeutic_category`, `dosage_form`, `boxed_warning`, `summary`, `updated_date`, `relevance_score`).
   - Rank results with `rapidfuzz` against `drug_query` (prioritizing `"Current"` shortages and boxed warnings), slice to `limit`, push via `Actor.push_data(record.model_dump(), charged_event_name="drug-record")`, stop immediately on `ChargeResult.event_charge_limit_reached`, and persist `RunSummary` to Key-Value Store key `"OUTPUT"`.
-- [ ] **Task 4: Offline Unit Tests, Live Tests & Docs (`tests/`, `README.md`, `.github/workflows/deploy.yml`)**
+- [x] **Task 4: Offline Unit Tests, Live Tests & Docs (`tests/`, `README.md`, `.github/workflows/deploy.yml`)**
   - Write offline fixtures and tests in `tests/` covering shortage status filtering, boxed warning extraction, HTTP 404 empty handling, Lucene query escaping, and `ACTOR_TEST_PAY_PER_EVENT=true` billing verification.
   - Add `@pytest.mark.live` integration test verifying `<4.0s` latency on `"amoxicillin"`.
   - Write MCP-optimized `README.md`, copy `.github/workflows/deploy.yml`, run `pytest -v --cov=src` (`>85%` coverage), and write `RUN_REPORT.md`.
