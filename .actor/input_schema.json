@@ -1,0 +1,52 @@
+{
+  "title": "FDA Drug Shortage & Label Lookup Input",
+  "description": "Search official U.S. openFDA Drug Shortages and Drug Labeling (SPL) datasets concurrently in a single fast call. Returns normalized, priority-ranked records with active shortage status and boxed warnings.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "drug_query": {
+      "title": "Drug Name or Active Ingredient",
+      "type": "string",
+      "description": "Brand name, generic drug name, or active ingredient (e.g., \"amoxicillin\", \"Adderall\", \"albuterol\", \"semaglutide\").",
+      "editor": "textfield",
+      "minLength": 1,
+      "example": "amoxicillin"
+    },
+    "mode": {
+      "title": "openFDA Query Mode",
+      "type": "string",
+      "description": "Which openFDA drug datasets to query concurrently: both shortages and labels, shortages only, or labels only.",
+      "editor": "select",
+      "enum": ["both", "shortages_only", "labels_only"],
+      "enumTitles": [
+        "Both Shortages & Drug Labels",
+        "Drug Shortages Only",
+        "Drug Labels Only"
+      ],
+      "default": "both"
+    },
+    "shortage_status": {
+      "title": "Shortage Availability Status Filter",
+      "type": "string",
+      "description": "Filter FDA drug shortage records by availability status (`all`, `Current`, or `Resolved`). Ignored for label records.",
+      "editor": "select",
+      "enum": ["all", "Current", "Resolved"],
+      "enumTitles": [
+        "All Shortage Statuses",
+        "Current Shortages Only",
+        "Resolved Shortages Only"
+      ],
+      "default": "all"
+    },
+    "limit": {
+      "title": "Maximum Records to Return & Bill",
+      "type": "integer",
+      "description": "Maximum number of normalized, ranked drug intelligence records to push to the dataset and charge via Pay-Per-Event (`drug-record`).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 10
+    }
+  },
+  "required": ["drug_query"]
+}

@@ -1,0 +1,26 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "FDA Drug Shortage & Label Lookup Output",
+  "description": "Normalized, priority-ranked openFDA Drug Shortages and Drug Labeling dataset plus structured run diagnostics summary.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Drug Intelligence Overview (Dataset)",
+      "description": "Unified FDA drug shortage and labeling records ranked by relevance, current shortage priority, and boxed warnings.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "safetyWarnings": {
+      "type": "string",
+      "title": "Boxed Warnings & Clinical Labeling (Dataset)",
+      "description": "Truncated FDA boxed warnings, indications and usage, warnings, and reference links.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=safety_warnings"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run Diagnostics & Latency Summary (OUTPUT)",
+      "description": "Per-dataset latency, fetch counts, Pay-Per-Event charge totals, and source warnings.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}

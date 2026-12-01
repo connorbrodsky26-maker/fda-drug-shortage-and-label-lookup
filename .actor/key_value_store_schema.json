@@ -1,0 +1,13 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "FDA Drug Shortage & Label Lookup Key-Value Store Schema",
+  "description": "Stores the structured run diagnostics summary under key OUTPUT.",
+  "collections": {
+    "summary": {
+      "title": "Run Diagnostics Summary",
+      "description": "Compact RunSummary JSON saved under key OUTPUT with per-endpoint latency, counts, and warnings.",
+      "key": "OUTPUT",
+      "contentTypes": ["application/json"]
+    }
+  }
+}

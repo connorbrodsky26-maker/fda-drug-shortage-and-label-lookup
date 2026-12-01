@@ -1,0 +1,150 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "string",
+        "description": "Deterministic SHA-256 short hash of `{record_type}:{identifier}` for deduplication."
+      },
+      "record_type": {
+        "type": "string",
+        "enum": ["SHORTAGE", "LABEL"],
+        "description": "Originating openFDA drug dataset (`SHORTAGE` or `LABEL`)."
+      },
+      "generic_name": {
+        "type": "string",
+        "description": "Normalized generic drug name or active ingredient."
+      },
+      "brand_names": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Associated FDA brand or proprietary names."
+      },
+      "manufacturer": {
+        "type": "string",
+        "description": "Reporting pharmaceutical company or labeler/manufacturer."
+      },
+      "shortage_status": {
+        "type": ["string", "null"],
+        "description": "FDA shortage status (e.g., `Current`, `Resolved`, `To Be Discontinued`), or null for `LABEL` records."
+      },
+      "therapeutic_category": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "FDA therapeutic categories or pharmacologic classes."
+      },
+      "dosage_form": {
+        "type": ["string", "null"],
+        "description": "Dosage form or administration route (e.g., `Tablet`, `Injection`, `Solution`)."
+      },
+      "boxed_warning": {
+        "type": ["string", "null"],
+        "description": "FDA Boxed Warning (Black Box Warning) text, cleanly truncated to 600 characters."
+      },
+      "indications_and_usage": {
+        "type": ["string", "null"],
+        "description": "FDA label Indications and Usage text, cleanly truncated to 600 characters."
+      },
+      "warnings": {
+        "type": ["string", "null"],
+        "description": "FDA label Warnings / Warnings and Cautions text, cleanly truncated to 600 characters."
+      },
+      "summary": {
+        "type": "string",
+        "description": "Concise agent-friendly summary combining shortage availability/reason or key labeling highlights."
+      },
+      "updated_date": {
+        "type": ["string", "null"],
+        "description": "Normalized ISO-8601 update or label effective date (`YYYY-MM-DD`)."
+      },
+      "relevance_score": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Fuzzy/token match relevance score (0.0-100.0) against `drug_query`."
+      },
+      "source_url": {
+        "type": ["string", "null"],
+        "description": "Official FDA Drug Shortages or DailyMed/openFDA reference URL when available."
+      },
+      "raw_metadata": {
+        "type": "object",
+        "description": "Compact FDA identifiers (package NDC, SPL set_id, availability, update type, route)."
+      }
+    },
+    "required": [
+      "uid",
+      "record_type",
+      "generic_name",
+      "brand_names",
+      "manufacturer",
+      "therapeutic_category",
+      "summary",
+      "relevance_score"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Drug Intelligence Overview",
+      "transformation": {
+        "fields": [
+          "record_type",
+          "generic_name",
+          "brand_names",
+          "manufacturer",
+          "shortage_status",
+          "dosage_form",
+          "updated_date",
+          "relevance_score",
+          "summary"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "record_type": { "label": "Type", "format": "text" },
+          "generic_name": { "label": "Generic Name", "format": "text" },
+          "brand_names": { "label": "Brand Names", "format": "array" },
+          "manufacturer": { "label": "Manufacturer", "format": "text" },
+          "shortage_status": { "label": "Shortage Status", "format": "text" },
+          "dosage_form": { "label": "Dosage Form", "format": "text" },
+          "updated_date": { "label": "Updated Date", "format": "text" },
+          "relevance_score": { "label": "Relevance", "format": "number" },
+          "summary": { "label": "Summary", "format": "text" }
+        }
+      }
+    },
+    "safety_warnings": {
+      "title": "Boxed Warnings & Clinical Labeling",
+      "transformation": {
+        "fields": [
+          "uid",
+          "record_type",
+          "generic_name",
+          "brand_names",
+          "therapeutic_category",
+          "boxed_warning",
+          "indications_and_usage",
+          "warnings",
+          "source_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "uid": { "label": "UID", "format": "text" },
+          "record_type": { "label": "Type", "format": "text" },
+          "generic_name": { "label": "Generic Name", "format": "text" },
+          "brand_names": { "label": "Brand Names", "format": "array" },
+          "therapeutic_category": { "label": "Therapeutic Category", "format": "array" },
+          "boxed_warning": { "label": "Boxed Warning", "format": "text" },
+          "indications_and_usage": { "label": "Indications & Usage", "format": "text" },
+          "warnings": { "label": "Warnings", "format": "text" },
+          "source_url": { "label": "Reference URL", "format": "link" }
+        }
+      }
+    }
+  }
+}
