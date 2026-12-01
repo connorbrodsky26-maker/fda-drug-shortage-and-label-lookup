@@ -8,7 +8,7 @@
   - Query `https://api.fda.gov/drug/shortages.json` searching across `generic_name`, `brand_name`, `openfda.brand_name`, and `openfda.substance_name` with properly escaped openFDA Lucene syntax.
   - Query `https://api.fda.gov/drug/label.json` concurrently when `mode` is `"both"` or `"labels_only"`, extracting `openfda.brand_name`, `openfda.generic_name`, `openfda.manufacturer_name`, `boxed_warning`, `indications_and_usage`, and `warnings` (truncated cleanly to 600 chars per text field).
   - Handle HTTP `404` gracefully as `status="empty"`, never as an exception.
-- [ ] **Task 3: Unified Pydantic Models, Ranking & PPE Billing (`src/models.py`, `src/scoring.py`, `src/main.py`)**
+- [x] **Task 3: Unified Pydantic Models, Ranking & PPE Billing (`src/models.py`, `src/scoring.py`, `src/main.py`)**
   - Define `DrugIntelligenceRecord` (`uid`, `record_type`, `generic_name`, `brand_names`, `manufacturer`, `shortage_status`, `therapeutic_category`, `dosage_form`, `boxed_warning`, `summary`, `updated_date`, `relevance_score`).
   - Rank results with `rapidfuzz` against `drug_query` (prioritizing `"Current"` shortages and boxed warnings), slice to `limit`, push via `Actor.push_data(record.model_dump(), charged_event_name="drug-record")`, stop immediately on `ChargeResult.event_charge_limit_reached`, and persist `RunSummary` to Key-Value Store key `"OUTPUT"`.
 - [ ] **Task 4: Offline Unit Tests, Live Tests & Docs (`tests/`, `README.md`, `.github/workflows/deploy.yml`)**
