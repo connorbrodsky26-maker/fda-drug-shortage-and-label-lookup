@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "fda-drug-shortage-and-label-lookup",
-  "title": "FDA Drug Shortage & Label Lookup — openFDA Shortages & Boxed Warnings",
+  "title": "FDA Drug Shortage & Label Lookup — Shortages & Warnings",
   "description": "Real-time, zero-API-key async openFDA drug intelligence engine querying FDA Drug Shortages and FDA Drug Labeling (including boxed warnings, indications, and warnings) concurrently in under 4 seconds for healthcare, pharmacy, supply-chain, and clinical MCP agents.",
   "version": "0.1",
   "usesStandbyMode": false,
