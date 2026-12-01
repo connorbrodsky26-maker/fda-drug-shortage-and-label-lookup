@@ -4,7 +4,7 @@
   - Create `.actor/actor.json` (Python 3.11+, Limited permissions for Apify MCP discovery), `.actor/dataset_schema.json`, `.actor/output_schema.json`, and `.actor/key_value_store_schema.json`.
   - Create `.actor/input_schema.json` with agent-friendly flat fields (`drug_query`, `mode`, `shortage_status`, `limit`).
   - Create `pyproject.toml`, `requirements.txt`, `Dockerfile`, `.gitignore`, `.dockerignore`, and shared HTTP/utility scaffolding (`src/utils.py`, `src/sources/base.py`).
-- [ ] **Task 2: openFDA Drug Shortages & Labeling Connectors (`src/sources/shortages.py`, `src/sources/labels.py`)**
+- [x] **Task 2: openFDA Drug Shortages & Labeling Connectors (`src/sources/shortages.py`, `src/sources/labels.py`)**
   - Query `https://api.fda.gov/drug/shortages.json` searching across `generic_name`, `brand_name`, `openfda.brand_name`, and `openfda.substance_name` with properly escaped openFDA Lucene syntax.
   - Query `https://api.fda.gov/drug/label.json` concurrently when `mode` is `"both"` or `"labels_only"`, extracting `openfda.brand_name`, `openfda.generic_name`, `openfda.manufacturer_name`, `boxed_warning`, `indications_and_usage`, and `warnings` (truncated cleanly to 600 chars per text field).
   - Handle HTTP `404` gracefully as `status="empty"`, never as an exception.
