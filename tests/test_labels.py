@@ -137,3 +137,142 @@ class TestOpenFDALabelsSource:
         ) as client:
             recs, diag = await source.fetch(ActorInput(drug_query="amoxicillin"), client)
             assert diag.status == "error"
+
+    async def test_dosage_form_parsed_cleanly_without_route_overwrite(self) -> None:
+        fixture = load_json_fixture("fda_labels.json")
+        source = OpenFDALabelsSource()
+        async with create_http_client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=fixture))
+        ) as client:
+            records, diag = await source.fetch(ActorInput(drug_query="Adderall"), client)
+
+        assert diag.dataset_last_updated == "2026-12-02"
+        adderall = next(r for r in records if "ADDERALL XR" in r.brand_names)
+        assert adderall.dosage_form == "Extended-Release Capsule"
+        assert adderall.route == ["ORAL"]
+        assert adderall.raw_metadata["route"] == ["ORAL"]
+        assert adderall.raw_metadata["is_innovator"] is True
+        assert adderall.raw_metadata["is_repackager"] is False
+
+        amox = next(r for r in records if r.generic_name == "AMOXICILLIN")
+        assert amox.dosage_form == "Capsule"
+        assert amox.route == ["ORAL"]
+
+        albuterol = next(r for r in records if r.generic_name == "ALBUTEROL SULFATE")
+        assert albuterol.dosage_form == "Inhalation Aerosol"
+        assert albuterol.route == ["RESPIRATORY (INHALATION)"]
+
+        # When dosage_forms_and_strengths is absent, route must NOT overwrite dosage_form
+        no_dfs_payload = {
+            "meta": {"last_updated": "2026-12-02"},
+            "results": [
+                {
+                    "id": "spl-no-dfs",
+                    "set_id": "set-no-dfs",
+                    "effective_time": "20261101",
+                    "openfda": {
+                        "brand_name": ["TESTDRUG"],
+                        "generic_name": ["TESTDRUG"],
+                        "manufacturer_name": ["Primary Pharma Inc."],
+                        "route": ["ORAL"],
+                    },
+                    "indications_and_usage": ["Indicated for testing."],
+                }
+            ],
+        }
+        async with create_http_client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=no_dfs_payload))
+        ) as client:
+            no_dfs_recs, _ = await source.fetch(ActorInput(drug_query="testdrug"), client)
+
+        assert len(no_dfs_recs) == 1
+        assert no_dfs_recs[0].dosage_form is None
+        assert no_dfs_recs[0].route == ["ORAL"]
+
+    async def test_repackager_detection_and_near_identical_label_deduplication(self) -> None:
+        payload = {
+            "meta": {"last_updated": "2026-12-02"},
+            "results": [
+                {
+                    "id": "spl-rep-1",
+                    "set_id": "set-rep-1",
+                    "effective_time": "20261125",
+                    "openfda": {
+                        "brand_name": ["AMOXICILLIN"],
+                        "generic_name": ["AMOXICILLIN"],
+                        "manufacturer_name": ["REMEDYREPACK INC."],
+                        "application_number": ["ANDA064076"],
+                        "route": ["ORAL"],
+                    },
+                    "dosage_forms_and_strengths": ["3 DOSAGE FORMS AND STRENGTHS Capsules: 500 mg"],
+                    "indications_and_usage": ["Treatment of bacterial infections."],
+                },
+                {
+                    "id": "spl-rep-2",
+                    "set_id": "set-rep-2",
+                    "effective_time": "20261010",
+                    "openfda": {
+                        "brand_name": ["AMOXICILLIN"],
+                        "generic_name": ["AMOXICILLIN"],
+                        "manufacturer_name": ["REMEDYREPACK INC."],
+                        "application_number": ["ANDA064076"],
+                        "route": ["ORAL"],
+                    },
+                    "dosage_forms_and_strengths": ["3 DOSAGE FORMS AND STRENGTHS Capsules: 250 mg"],
+                    "indications_and_usage": ["Treatment of bacterial infections."],
+                },
+                {
+                    "id": "spl-repack-text",
+                    "set_id": "set-repack-text",
+                    "effective_time": "20261120",
+                    "openfda": {
+                        "brand_name": ["AMOXICILLIN"],
+                        "generic_name": ["AMOXICILLIN"],
+                        "manufacturer_name": ["Generic Distributor LLC"],
+                        "application_number": ["NDA050760"],
+                        "route": ["ORAL"],
+                    },
+                    "dosage_forms_and_strengths": ["3 DOSAGE FORMS AND STRENGTHS Capsules: 500 mg"],
+                    "package_label_principal_display_panel": ["Repackaged by Generic Distributor LLC"],
+                    "indications_and_usage": ["Treatment of bacterial infections."],
+                },
+            ],
+        }
+
+        source = OpenFDALabelsSource()
+        async with create_http_client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=payload))
+        ) as client:
+            records, diag = await source.fetch(ActorInput(drug_query="amoxicillin"), client)
+
+        assert diag.status == "ok"
+        # Two REMEDYREPACK Amoxicillin Capsule labels deduplicate to 1 (+ 1 Generic Distributor = 2)
+        assert len(records) == 2
+        remedy = next(r for r in records if "REMEDYREPACK" in r.manufacturer)
+        assert remedy.updated_date == "2026-11-25"
+        assert remedy.raw_metadata["is_repackager"] is True
+        assert remedy.raw_metadata["is_innovator"] is False
+
+        dist = next(r for r in records if "Generic Distributor" in r.manufacturer)
+        assert dist.raw_metadata["is_repackager"] is True
+        assert dist.raw_metadata["is_innovator"] is False
+
+    async def test_labels_404_probes_meta_last_updated(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if "search" in request.url.params:
+                return httpx.Response(
+                    404,
+                    json={"error": {"code": "NOT_FOUND", "message": "No matches found!"}},
+                )
+            return httpx.Response(
+                200,
+                json={"meta": {"last_updated": "2026-12-02"}, "results": []},
+            )
+
+        source = OpenFDALabelsSource()
+        async with create_http_client(transport=httpx.MockTransport(handler)) as client:
+            records, diag = await source.fetch(ActorInput(drug_query="nonexistentcompound"), client)
+
+        assert records == []
+        assert diag.status == "empty"
+        assert diag.dataset_last_updated == "2026-12-02"

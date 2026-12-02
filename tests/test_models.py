@@ -21,6 +21,19 @@ class TestActorInput:
         assert inp.mode == "both"
         assert inp.shortage_status == "all"
         assert inp.limit == 10
+        assert inp.group_by_manufacturer is True
+
+    def test_group_by_manufacturer_override_and_input_schema_example(self) -> None:
+        import json
+        from pathlib import Path
+
+        inp = ActorInput(drug_query="Adderall", group_by_manufacturer=False)
+        assert inp.group_by_manufacturer is False
+
+        schema_path = Path(__file__).resolve().parent.parent / ".actor" / "input_schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        assert schema["properties"]["drug_query"]["example"] == "Adderall"
+        assert schema["properties"]["group_by_manufacturer"]["default"] is True
 
     def test_case_insensitive_mode_and_shortage_status(self) -> None:
         inp = ActorInput(
@@ -112,8 +125,19 @@ class TestDrugIntelligenceRecord:
             total_candidates=5,
             records_returned=5,
             records_charged=5,
-            diagnostics=[SourceDiagnostic(source="FDA_LABELS", status="ok", latency_ms=120.5, records_fetched=5)],
+            dataset_last_updated={"FDA_SHORTAGES": "2026-12-02", "FDA_LABELS": "2026-12-02"},
+            diagnostics=[
+                SourceDiagnostic(
+                    source="FDA_LABELS",
+                    status="ok",
+                    latency_ms=120.5,
+                    records_fetched=5,
+                    dataset_last_updated="2026-12-02",
+                )
+            ],
         )
         dumped = summary.model_dump()
         assert dumped["drug_query"] == "amoxicillin"
+        assert dumped["dataset_last_updated"]["FDA_SHORTAGES"] == "2026-12-02"
         assert dumped["diagnostics"][0]["source"] == "FDA_LABELS"
+        assert dumped["diagnostics"][0]["dataset_last_updated"] == "2026-12-02"

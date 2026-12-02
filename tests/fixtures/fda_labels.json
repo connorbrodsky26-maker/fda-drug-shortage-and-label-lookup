@@ -1,5 +1,6 @@
 {
   "meta": {
+    "last_updated": "2026-12-02",
     "results": {
       "skip": 0,
       "limit": 20,
@@ -21,6 +22,9 @@
         "substance_name": ["AMPHETAMINE ASPARTATE", "DEXTROAMPHETAMINE SULFATE"],
         "pharm_class_epc": ["Central Nervous System Stimulant [EPC]"]
       },
+      "dosage_forms_and_strengths": [
+        "3 DOSAGE FORMS AND STRENGTHS ADDERALL XR 5 mg, 10 mg, 15 mg, 20 mg, 25 mg, 30 mg extended-release capsules."
+      ],
       "boxed_warning": [
         "WARNING: ABUSE, MISUSE, AND ADDICTION ADDERALL XR has a high potential for abuse and misuse, which can lead to the development of a substance use disorder, including addiction. Misuse and abuse of CNS stimulants, including ADDERALL XR, can result in overdose and death, and this risk is increased with higher doses or unapproved methods of administration, such as snorting or injection. Before prescribing ADDERALL XR, assess each patient's risk for abuse, misuse, and addiction. Educate patients and their families about these risks, proper storage of the drug, and proper disposal of any unused drug. Throughout ADDERALL XR treatment, reassess each patient's risk of abuse, misuse, and addiction and frequently monitor for signs and symptoms of abuse, misuse, and addiction across all clinical follow-up visits and pharmacy dispensing checks."
       ],
@@ -45,6 +49,9 @@
         "substance_name": ["AMOXICILLIN"],
         "pharm_class_epc": ["Penicillin-class Antibacterial [EPC]"]
       },
+      "dosage_forms_and_strengths": [
+        "3 DOSAGE FORMS AND STRENGTHS Capsules: 250 mg, 500 mg amoxicillin capsules."
+      ],
       "indications_and_usage": [
         "1 INDICATIONS AND USAGE Amoxicillin capsules and oral suspension are indicated in the treatment of infections due to susceptible (ONLY beta-lactamase-negative) isolates of designated bacteria: Infections of the ear, nose, and throat (Streptococcus species, S. pneumoniae, Staphylococcus spp., or H. influenzae); Infections of the genitourinary tract; Infections of the skin and skin structure; Infections of the lower respiratory tract; and Helicobacter pylori eradication to reduce the risk of duodenal ulcer recurrence in combination therapy. To reduce the development of drug-resistant bacteria and maintain effectiveness, amoxicillin should be used only to treat infections proven or strongly suspected to be caused by susceptible bacteria."
       ],
@@ -66,6 +73,9 @@
         "substance_name": ["ALBUTEROL SULFATE"],
         "pharm_class_epc": ["beta2-Adrenergic Agonist [EPC]"]
       },
+      "dosage_forms_and_strengths": [
+        "3 DOSAGE FORMS AND STRENGTHS Inhalation Aerosol: 90 mcg albuterol per actuation."
+      ],
       "indications_and_usage": [
         "1 INDICATIONS AND USAGE Albuterol Sulfate HFA Inhalation Aerosol is indicated for the treatment or prevention of bronchospasm in patients 4 years of age and older with reversible obstructive airway disease and for the prevention of exercise-induced bronchospasm."
       ],

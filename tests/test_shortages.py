@@ -162,3 +162,115 @@ class TestOpenFDAShortagesSource:
         ) as client:
             recs, diag = await source.fetch(ActorInput(drug_query="amoxicillin"), client)
             assert diag.status == "error"
+
+    async def test_group_by_manufacturer_consolidates_identical_ndc_presentations(self) -> None:
+        payload = {
+            "meta": {"last_updated": "2026-12-02"},
+            "results": [
+                {
+                    "generic_name": "Amphetamine Mixed Salts Tablet",
+                    "company_name": "Teva Pharmaceuticals USA, Inc.",
+                    "dosage_form": "Tablet",
+                    "status": "Current",
+                    "availability": "Available",
+                    "package_ndc": f"57844-10{i}-01",
+                    "presentation": f"Adderall, Tablet, {5 * (i + 1)} mg (NDC 57844-10{i}-01)",
+                    "update_date": f"11/1{i}/2026",
+                    "therapeutic_category": ["Psychiatry"],
+                    "openfda": {
+                        "brand_name": ["ADDERALL"],
+                        "route": ["ORAL"],
+                        "spl_set_id": ["f22635fe-821d-4cde-aa12-419f8b53db81"],
+                    },
+                }
+                for i in range(4)
+            ]
+            + [
+                {
+                    "generic_name": "Amphetamine Mixed Salts Tablet",
+                    "company_name": "Teva Pharmaceuticals USA, Inc.",
+                    "dosage_form": "Tablet",
+                    "status": "Current",
+                    "availability": "Unavailable",
+                    "package_ndc": "57844-199-01",
+                    "presentation": "Adderall, Tablet, 30 mg (NDC 57844-199-01)",
+                    "update_date": "11/20/2026",
+                    "therapeutic_category": ["Psychiatry"],
+                    "openfda": {
+                        "brand_name": ["ADDERALL"],
+                        "route": ["ORAL"],
+                        "spl_set_id": ["f22635fe-821d-4cde-aa12-419f8b53db81"],
+                    },
+                }
+            ],
+        }
+
+        source = OpenFDAShortagesSource()
+        async with create_http_client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=payload))
+        ) as client:
+            grouped, diag_grouped = await source.fetch(
+                ActorInput(drug_query="Adderall", group_by_manufacturer=True), client
+            )
+            ungrouped, diag_ungrouped = await source.fetch(
+                ActorInput(drug_query="Adderall", group_by_manufacturer=False), client
+            )
+
+        # 4 Available Teva NDCs consolidate into 1; 1 Unavailable Teva NDC stays separate -> 2 total
+        assert diag_grouped.status == "ok"
+        assert diag_grouped.dataset_last_updated == "2026-12-02"
+        assert len(grouped) == 2
+        avail_group = next(r for r in grouped if r.raw_metadata.get("availability") == "Available")
+        assert avail_group.raw_metadata["presentation_count"] == 4
+        assert len(avail_group.raw_metadata["package_ndcs"]) == 4
+        assert len(avail_group.raw_metadata["presentations"]) == 4
+        assert "+3 more presentations" in avail_group.summary
+
+        # Ungrouped returns all 5 individual NDC records
+        assert diag_ungrouped.status == "ok"
+        assert len(ungrouped) == 5
+
+    async def test_shortage_source_url_and_dailymed_url_enrichment(self) -> None:
+        fixture = load_json_fixture("fda_shortages.json")
+        source = OpenFDAShortagesSource()
+        async with create_http_client(
+            transport=httpx.MockTransport(lambda req: httpx.Response(200, json=fixture))
+        ) as client:
+            records, diag = await source.fetch(ActorInput(drug_query="Adderall"), client)
+
+        assert diag.dataset_last_updated == "2026-12-02"
+        adderall = next(r for r in records if "ADDERALL" in r.brand_names)
+        assert adderall.source_url is not None
+        assert "dsp_ActiveIngredientDetails.cfm?AI=" in adderall.source_url
+        assert adderall.source_url.endswith("&st=c")
+        assert adderall.route == ["ORAL"]
+        assert adderall.raw_metadata["dailymed_url"] == (
+            "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"
+            "?setid=7e8d9c0a-1111-4222-9333-444455556666"
+        )
+
+        albuterol = next(r for r in records if "Albuterol" in r.generic_name)
+        assert albuterol.source_url is not None
+        assert albuterol.source_url.endswith("&st=r")
+        assert "dailymed_url" not in albuterol.raw_metadata
+
+    async def test_404_zero_result_probes_meta_last_updated(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if "search" in request.url.params:
+                return httpx.Response(
+                    404,
+                    json={"error": {"code": "NOT_FOUND", "message": "No matches found!"}},
+                )
+            # Lightweight ?limit=1 freshness probe
+            return httpx.Response(
+                200,
+                json={"meta": {"last_updated": "2026-12-02"}, "results": []},
+            )
+
+        source = OpenFDAShortagesSource()
+        async with create_http_client(transport=httpx.MockTransport(handler)) as client:
+            records, diag = await source.fetch(ActorInput(drug_query="amoxicillin"), client)
+
+        assert records == []
+        assert diag.status == "empty"
+        assert diag.dataset_last_updated == "2026-12-02"

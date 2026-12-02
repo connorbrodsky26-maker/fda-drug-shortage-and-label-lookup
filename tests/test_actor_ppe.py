@@ -51,6 +51,9 @@ class _FixtureOpenFDAServer:
                             {"error": {"code": "NOT_FOUND", "message": "No matches found!"}},
                         )
                         return
+                    if "search=" not in parsed.query.lower():
+                        self._send_json(200, {"meta": {"last_updated": "2026-12-02"}, "results": []})
+                        return
                     self._send_json(200, shortages_fixture)
                     return
 
@@ -60,6 +63,9 @@ class _FixtureOpenFDAServer:
                             404,
                             {"error": {"code": "NOT_FOUND", "message": "No matches found!"}},
                         )
+                        return
+                    if "search=" not in parsed.query.lower():
+                        self._send_json(200, {"meta": {"last_updated": "2026-12-02"}, "results": []})
                         return
                     self._send_json(200, labels_fixture)
                     return
@@ -181,7 +187,33 @@ class TestActorPPESubprocess:
         assert summary.records_returned == 2
         assert summary.records_charged == 2
         assert summary.charge_limit_reached is False
+        assert summary.dataset_last_updated == {
+            "FDA_SHORTAGES": "2026-12-02",
+            "FDA_LABELS": "2026-12-02",
+        }
         assert len(summary.diagnostics) == 2
+
+    def test_e2e_zero_result_run_preserves_dataset_last_updated_in_output(
+        self, tmp_path: Path, mock_openfda_server: _FixtureOpenFDAServer
+    ) -> None:
+        run_dir = tmp_path / "run_empty"
+        result = _run_actor_subprocess(
+            run_dir,
+            mock_openfda_server,
+            {"drug_query": "nomatchdrug", "mode": "both", "limit": 5},
+        )
+        assert result.returncode == 0, f"stderr:\n{result.stderr}"
+        assert _read_dataset_items(run_dir / "storage" / "datasets" / "default") == []
+        summary = RunSummary.model_validate(
+            _read_kv_json(run_dir / "storage" / "key_value_stores" / "default", "OUTPUT")
+        )
+        assert summary.records_returned == 0
+        assert summary.records_charged == 0
+        assert summary.dataset_last_updated == {
+            "FDA_SHORTAGES": "2026-12-02",
+            "FDA_LABELS": "2026-12-02",
+        }
+        assert all(d.dataset_last_updated == "2026-12-02" for d in summary.diagnostics)
 
     def test_e2e_ppe_charge_limit_enforced_by_usd_cap(
         self, tmp_path: Path, mock_openfda_server: _FixtureOpenFDAServer
