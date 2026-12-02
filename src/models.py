@@ -56,6 +56,13 @@ class ActorInput(BaseModel):
         le=50,
         description="Maximum normalized records to return and bill.",
     )
+    group_by_manufacturer: bool = Field(
+        default=True,
+        description=(
+            "Group identical (generic_name, manufacturer, dosage_form, shortage_status, availability) "
+            "shortage NDC presentations into one consolidated record."
+        ),
+    )
 
     @field_validator("drug_query", mode="before")
     @classmethod
@@ -99,6 +106,7 @@ class DrugIntelligenceRecord(BaseModel):
     shortage_status: Optional[str] = Field(default=None)
     therapeutic_category: list[str] = Field(default_factory=list)
     dosage_form: Optional[str] = Field(default=None)
+    route: list[str] = Field(default_factory=list)
     boxed_warning: Optional[str] = Field(default=None)
     indications_and_usage: Optional[str] = Field(default=None)
     warnings: Optional[str] = Field(default=None)
@@ -139,6 +147,10 @@ class SourceDiagnostic(BaseModel):
     status: DiagnosticStatus
     latency_ms: float = Field(default=0.0, ge=0.0)
     records_fetched: int = Field(default=0, ge=0)
+    dataset_last_updated: Optional[str] = Field(
+        default=None,
+        description="openFDA meta.last_updated ISO date proving dataset freshness.",
+    )
     error_detail: Optional[str] = None
 
 
@@ -153,5 +165,9 @@ class RunSummary(BaseModel):
     records_charged: int = 0
     charge_limit_reached: bool = False
     total_latency_ms: float = 0.0
+    dataset_last_updated: dict[str, Optional[str]] = Field(
+        default_factory=dict,
+        description="Per-source openFDA meta.last_updated freshness dates.",
+    )
     warnings: list[str] = Field(default_factory=list)
     diagnostics: list[SourceDiagnostic] = Field(default_factory=list)

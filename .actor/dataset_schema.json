@@ -37,7 +37,12 @@
       },
       "dosage_form": {
         "type": ["string", "null"],
-        "description": "Dosage form or administration route (e.g., `Tablet`, `Injection`, `Solution`)."
+        "description": "Pharmaceutical dosage form (e.g., `Tablet`, `Extended-Release Capsule`, `Injection`, `Oral Suspension`)."
+      },
+      "route": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Administration route(s) from openFDA (e.g., `ORAL`, `INTRAVENOUS`, `RESPIRATORY (INHALATION)`)."
       },
       "boxed_warning": {
         "type": ["string", "null"],

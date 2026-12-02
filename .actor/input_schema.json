@@ -7,10 +7,10 @@
     "drug_query": {
       "title": "Drug Name or Active Ingredient",
       "type": "string",
-      "description": "Brand name, generic drug name, or active ingredient (e.g., \"amoxicillin\", \"Adderall\", \"albuterol\", \"semaglutide\").",
+      "description": "Brand name, generic drug name, or active ingredient (e.g., \"Adderall\", \"albuterol\", \"semaglutide\", \"amoxicillin\").",
       "editor": "textfield",
       "minLength": 1,
-      "example": "amoxicillin"
+      "example": "Adderall"
     },
     "mode": {
       "title": "openFDA Query Mode",
@@ -46,6 +46,13 @@
       "minimum": 1,
       "maximum": 50,
       "default": 10
+    },
+    "group_by_manufacturer": {
+      "title": "Group Shortage NDCs by Manufacturer",
+      "type": "boolean",
+      "description": "When enabled (recommended), consolidates identical (generic_name, manufacturer, dosage_form, shortage_status, availability) shortage NDC presentations into one record with `package_ndcs` and `presentations` in `raw_metadata` to prevent single-manufacturer crowding.",
+      "editor": "checkbox",
+      "default": true
     }
   },
   "required": ["drug_query"]
