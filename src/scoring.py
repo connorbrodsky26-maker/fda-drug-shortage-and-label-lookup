@@ -9,6 +9,7 @@ from typing import Optional
 from rapidfuzz import fuzz
 
 from src.models import DrugIntelligenceRecord
+from src.sources.labels import is_primary_innovator_label, is_repackager_label
 
 MIN_QUERY_RELEVANCE_SCORE = 25.0
 
@@ -18,6 +19,9 @@ RECENCY_WEIGHT = 0.15
 
 _RECENCY_HORIZON_DAYS = 1825.0  # 5 years
 _WORD_RE = re.compile(r"[a-z0-9]+")
+
+_UNAVAILABLE_KEYWORDS = ("unavailable", "backorder", "back order", "out of stock")
+_LIMITED_KEYWORDS = ("limited", "allocation", "intermittent", "short supply")
 
 
 def _tokenize(text: str) -> list[str]:
@@ -69,12 +73,51 @@ def compute_relevance_score(record: DrugIntelligenceRecord, query: Optional[str]
     return round(clamped, 2)
 
 
+def _resolve_label_origin_flags(record: DrugIntelligenceRecord) -> tuple[bool, bool]:
+    """Return `(is_innovator, is_repackager)` for a LABEL record."""
+    meta = record.raw_metadata
+    if "is_repackager" in meta:
+        repackager = bool(meta["is_repackager"])
+    else:
+        openfda_proxy = {"product_type": meta.get("product_type") or []}
+        repackager = is_repackager_label(record.manufacturer, openfda_proxy, {})
+
+    if repackager:
+        return False, True
+
+    if "is_innovator" in meta:
+        innovator = bool(meta["is_innovator"])
+    else:
+        openfda_proxy = {"application_number": meta.get("application_number") or []}
+        innovator = is_primary_innovator_label(openfda_proxy, repackager=False)
+
+    return innovator, False
+
+
 def compute_priority_score(record: DrugIntelligenceRecord) -> float:
-    """Prioritize active ('Current') drug shortages and labels carrying a boxed warning."""
+    """Differentiate true shortage bottlenecks, primary NDA/BLA labels, and repackagers.
+
+    Current shortages are differentiated by `raw_metadata.get("availability")`:
+    - Unavailable / On Backorder: 100.0
+    - Limited Availability / Allocation: 92.0
+    - Unspecified Current shortage: 85.0
+    - Available under a Current shortage: 72.0
+
+    Label records boost primary NDA/BLA innovator labels and penalize repackagers/relabelers.
+    """
     if record.record_type == "SHORTAGE":
         status = (record.shortage_status or "").strip().lower()
         if status == "current":
-            return 100.0
+            availability = str(record.raw_metadata.get("availability") or "").strip().lower()
+            if any(kw in availability for kw in _UNAVAILABLE_KEYWORDS):
+                return 100.0
+            if any(kw in availability for kw in _LIMITED_KEYWORDS):
+                return 92.0
+            if not availability:
+                return 85.0
+            if "available" in availability:
+                return 72.0
+            return 85.0
         if status == "to be discontinued":
             return 70.0
         if status == "resolved":
@@ -82,8 +125,18 @@ def compute_priority_score(record: DrugIntelligenceRecord) -> float:
         return 35.0
 
     # LABEL record
+    innovator, repackager = _resolve_label_origin_flags(record)
     if record.boxed_warning:
-        return 90.0
+        if repackager:
+            return 58.0
+        if innovator:
+            return 84.0
+        return 78.0
+
+    if repackager:
+        return 20.0
+    if innovator:
+        return 50.0
     return 40.0
 
 
@@ -128,15 +181,47 @@ def compute_composite_score(
     return round(composite, 4)
 
 
+def _dedupe_near_identical_labels(
+    records: list[DrugIntelligenceRecord],
+) -> list[DrugIntelligenceRecord]:
+    """Deduplicate LABEL records sharing `(manufacturer, generic_name, dosage_form)`."""
+    non_labels: list[DrugIntelligenceRecord] = []
+    label_buckets: dict[tuple[str, str, str], DrugIntelligenceRecord] = {}
+
+    for rec in records:
+        if rec.record_type != "LABEL":
+            non_labels.append(rec)
+            continue
+        sig = (
+            rec.manufacturer.strip().lower(),
+            rec.generic_name.strip().lower(),
+            (rec.dosage_form or "").strip().lower(),
+        )
+        existing = label_buckets.get(sig)
+        if existing is None or (
+            compute_priority_score(rec),
+            rec.updated_date or "",
+            len(rec.raw_metadata),
+        ) > (
+            compute_priority_score(existing),
+            existing.updated_date or "",
+            len(existing.raw_metadata),
+        ):
+            label_buckets[sig] = rec
+
+    return non_labels + list(label_buckets.values())
+
+
 def deduplicate_and_rank(
     records: list[DrugIntelligenceRecord],
     *,
     query: Optional[str] = None,
     limit: int = 10,
+    mode: str = "both",
     min_relevance: float = MIN_QUERY_RELEVANCE_SCORE,
     reference_date: Optional[date] = None,
 ) -> list[DrugIntelligenceRecord]:
-    """Deduplicate by `uid`, score with rapidfuzz, prioritize shortages/boxed warnings, and slice."""
+    """Deduplicate, score with rapidfuzz, balance shortages & labels in `mode='both'`, and slice."""
     deduped: dict[str, DrugIntelligenceRecord] = {}
     for rec in records:
         existing = deduped.get(rec.uid)
@@ -149,10 +234,12 @@ def deduplicate_and_rank(
         ):
             deduped[rec.uid] = rec
 
+    cleaned_records = _dedupe_near_identical_labels(list(deduped.values()))
+
     scored: list[tuple[float, float, DrugIntelligenceRecord]] = []
     has_query = bool(query and query.strip())
 
-    for rec in deduped.values():
+    for rec in cleaned_records:
         rel = compute_relevance_score(rec, query)
         if has_query and rel < min_relevance:
             continue
@@ -171,4 +258,28 @@ def deduplicate_and_rank(
         reverse=True,
     )
 
-    return [rec for _, _, rec in scored[: max(0, limit)]]
+    cap = max(0, limit)
+    top_k = list(scored[:cap])
+
+    # In mode="both", reserve 1-2 slots for top LABEL records when both types exist
+    if mode == "both" and cap >= 2:
+        has_shortages = any(r.record_type == "SHORTAGE" for _, _, r in scored)
+        label_pool = [entry for entry in scored if entry[2].record_type == "LABEL"]
+        if has_shortages and label_pool:
+            reserved_labels = min(len(label_pool), 2 if cap >= 4 else 1)
+            labels_in_top = sum(1 for _, _, r in top_k if r.record_type == "LABEL")
+            if labels_in_top < reserved_labels:
+                needed = reserved_labels - labels_in_top
+                top_uids = {r.uid for _, _, r in top_k}
+                extra_labels = [
+                    entry for entry in label_pool if entry[2].uid not in top_uids
+                ][:needed]
+                # Replace lowest-ranked SHORTAGE slots from the tail while preserving order
+                for extra in extra_labels:
+                    for idx in range(len(top_k) - 1, -1, -1):
+                        if top_k[idx][2].record_type == "SHORTAGE":
+                            top_k.pop(idx)
+                            break
+                    top_k.append(extra)
+
+    return [rec for _, _, rec in top_k[:cap]]

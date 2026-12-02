@@ -129,6 +129,7 @@ async def execute_drug_lookup(
         all_records,
         query=actor_input.drug_query,
         limit=actor_input.limit,
+        mode=actor_input.mode,
     )
     return ranked, diagnostics, len(all_records)
 
@@ -208,6 +209,7 @@ async def main() -> None:
                 break
 
         total_latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        dataset_last_updated = {d.source: d.dataset_last_updated for d in diagnostics}
         summary = RunSummary(
             drug_query=actor_input.drug_query,
             mode=actor_input.mode,
@@ -217,6 +219,7 @@ async def main() -> None:
             records_charged=records_charged,
             charge_limit_reached=charge_limit_reached,
             total_latency_ms=total_latency_ms,
+            dataset_last_updated=dataset_last_updated,
             warnings=warnings,
             diagnostics=diagnostics,
         )
