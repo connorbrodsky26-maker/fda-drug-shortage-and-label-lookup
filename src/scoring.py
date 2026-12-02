@@ -184,9 +184,9 @@ def compute_composite_score(
 def _dedupe_near_identical_labels(
     records: list[DrugIntelligenceRecord],
 ) -> list[DrugIntelligenceRecord]:
-    """Deduplicate LABEL records sharing `(manufacturer, generic_name, dosage_form)`."""
+    """Deduplicate near-identical LABEL records sharing `(manufacturer, generic_name, dosage_form)`."""
     non_labels: list[DrugIntelligenceRecord] = []
-    label_buckets: dict[tuple[str, str, str], DrugIntelligenceRecord] = {}
+    label_buckets: dict[tuple[str, str, str, bool], DrugIntelligenceRecord] = {}
 
     for rec in records:
         if rec.record_type != "LABEL":
@@ -196,6 +196,7 @@ def _dedupe_near_identical_labels(
             rec.manufacturer.strip().lower(),
             rec.generic_name.strip().lower(),
             (rec.dosage_form or "").strip().lower(),
+            bool(rec.boxed_warning),
         )
         existing = label_buckets.get(sig)
         if existing is None or (

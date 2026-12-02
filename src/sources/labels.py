@@ -319,12 +319,13 @@ def deduplicate_label_records(
     records: list[DrugIntelligenceRecord],
 ) -> list[DrugIntelligenceRecord]:
     """Deduplicate near-identical labels by `(manufacturer, generic_name, dosage_form)`."""
-    by_signature: dict[tuple[str, str, str], DrugIntelligenceRecord] = {}
+    by_signature: dict[tuple[str, str, str, bool], DrugIntelligenceRecord] = {}
     for rec in records:
         sig = (
             rec.manufacturer.strip().lower(),
             rec.generic_name.strip().lower(),
             (rec.dosage_form or "").strip().lower(),
+            bool(rec.boxed_warning),
         )
         existing = by_signature.get(sig)
         if existing is None or _label_richness_key(rec) > _label_richness_key(existing):
